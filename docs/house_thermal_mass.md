@@ -20,7 +20,9 @@ The natural next question is the following:
 
 ## Storing heat in the house
 
-By raising the inside temperature, the house can be used as a thermal storage. The amount of energy that can be stored in this way is of course limited by how far above and below setpoint the zones are allowed to be in our service agreement with the residents.
+By allowing the inside temperature to fluctuate above and below setpoint, the house can be used as a thermal storage. The amount of energy that can be stored in this way is of course limited by how far above and below setpoint the zones are allowed to be in our service agreement with the residents. 
+
+### General
 
 Over N hours, the change in energy stored inside the house's thermal mass is the sum of the hourly difference between the heat supplied by the distribution system ($Q_{dist}$) and the heat lost to the outside ($Q_{load}$).
 
@@ -48,7 +50,7 @@ To increase the house's temperature, the distribution system must provide more h
 
 ### Discharging
 
-While the house's zones are above setpoint, the thermostats will issue no heat calls. During this period, the house will therefore receive no energy from the distribution system and the temperature inside the house will drop by the same amount as the load ($Q_{dist}(t)=0$ in the equations above).
+While the house's zones are above setpoint, the thermostats will issue no heat calls. During this period, the house will therefore receive no energy from the distribution system ($Q_{dist}(t)=0$ in the equations above).
 
 Once the zones are back at setpoint, the thermostats will start calling for heat again. If the supply water is colder than required ($SWT\leq RSWT$), the house will be in constant heat call, so we can again use the equations above to determine the heat lost by the house. Otherwise, the thermostats will keep the zones at setpoint.
 
@@ -69,15 +71,18 @@ The discharge ends when the water leaving the top of the tank falls below RSWT. 
 >Result: To store heat in hot water using the lowest possible temperatures, we must determine the discharge method that maximizes the temperature drop seen by the tank. This means preserving stratification as much as possible, as well as minimizing the temperature of the water coming back to the tank.
 
 Depending on the characteristics of the building (e.g., emitter sizing and pump speeds), maximizing the temperature drop seen by the tank means finding the best of the following alternatives:
-- A slowed-down distribution pump: a constant, low flow of hot water. The most dependable way to get a cold return, as long as every radiator or zone still gets enough heat.
+- A slowed-down distribution pump: a constant, low flow of hot water. The most dependable way to get a cold return, as long as every radiator or zone still gets enough heat. We can find that mass flow rate based on MCPDT
 - Infrequent bursts of hot water sent directly to the house: the water cools while it sits in the emitters between calls. This works best with emitters that hold a lot of water and short calls.
 - A mixing valve: blends return water into the supply to lower its temperature. Set to RSWT with full flow through the house, it usually gives the warmest return of the three. Set as a cap above RSWT, or paired with a slower pump, it can still give a cold return.
 
-### What this means
+The FLO already has a way of knowing about this but it is computationally expensive and imprecise. would be actually quite easier to use a mixing valve or a slowed down dist pump. Or find a method to better determine the RWT.
 
-Once the tank is at RSWT, is it more efficient to charge the house or the tank first? Depends on the house's DeltaT curve? let's say we need to store for 5 hours at 3 kWh load, so 15 kWh.
+## Once the tank is at RSWT, is it more efficient to charge the house or the tank first? 
 
-- How hot must the SWT be to heat the house to store 15 kWh?
+Let's say we need to store for 5 hours at 3 kWh load, so 15 kWh.
+
+- How much heat can we store in the house within the given comfort constraints?
+- How hot must the SWT be to heat the house to store 15 kWh? Depends on the house's DeltaT curve
 - How hot must the tanks be to store 15 kWh?
 
 <!-- ## Other thoughts
