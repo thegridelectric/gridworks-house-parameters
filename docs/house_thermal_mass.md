@@ -18,49 +18,49 @@ The natural next question is the following:
 
 > **Question:** When a full tank of RSWT water isn't sufficient for the longest planned discharge, what is the most efficient way to store the remaining heat: heating the water tank further, storing heat in the house, or a combination of both?
 
-## Charging the house
+## Storing heat in the house
 
-The most efficient way to increase the temperature inside the house is to circulate water warmer than RSWT in constant heat call. For a charging window of $N$ hours, assuming a constant load ($Q_{load}$ per hour) the SWT required to store $\Delta Q_{house}^+$ in the house's thermal mass is the one that satisfies the following:
+By raising the inside temperature, the house can be used as a thermal storage. The amount of energy that can be stored in this way is of course limited by how far above and below setpoint the zones are allowed to be in our service agreement with the residents.
 
-$$
-\Delta Q_{house}^+ = N \cdot \big( m_{chc} \cdot c_p \cdot \Delta T_{chc}(SWT) - Q_{load}\big)
-$$
-
-Where:
-- $Q$ is an amount of heat, in kWh
-- $m_{chc}$ is the mass of water circulated through the distribution system during an hour in constant heat call (in kg/h)
-- $c_p$ is the heat capacity of water (in kWh/kg/K)
-- $\Delta T_{chc}(SWT)$ is the temperature drop accross the distribution system in constant heat call, as a function of the supply water temperature (in degrees Celcius). 
-
-Using previous constant heat call data, we can build a linear regression that accuralely models $\Delta T_{chc}(SWT) = \beta_0 + \beta_1 \cdot SWT$ (as an example, see the figure below). This means we must find the SWT such that:
+Over N hours, the change in energy stored inside the house's thermal mass is the sum of the hourly difference between the heat supplied by the distribution system ($Q_{dist}$) and the heat lost to the outside ($Q_{load}$).
 
 $$
-SWT = \frac{1}{\beta_1} \big(\frac{N \cdot Q_{load} +  \Delta Q_{house}^+}{N \cdot m_{chc} \cdot c_p} - \beta_0\big)
+\Delta Q_{house} = \sum_{t=0}^{N-1} \big(Q_{dist}(t) - Q_{load}(t)\big)
 $$
 
-This approach neglects two effects of the house getting warmer during charging:
-- The house leaks more heat to the outside, increasing the load. This matters when comparing with storing water in a tank.
-- The emitters give off less heat into a warmer room, so warmer SWT is needed.
+During an hour in constant heat call ("chc"), the heat supplied by the distribution system is given by:
 
-Of course, the amount of energy that can be stored in the building is limited by the allowed comfort temperature range. We must estimate the thermal mass of the building (in kWh stored per degree Fahrenheit above setpoint) in order to know how much we can store within the building while maintaining comfort requirements.
+$$
+Q_{dist, chc}(t) = m_{chc} \cdot c_p \cdot \Delta T_{chc}(SWT(t))
+$$
+
+Where $m_{chc}$ is the mass of water circulated through the distribution system during an hour in constant heat call (in kg/h), $c_p$ is the heat capacity of water (in kWh/kg/K), and $\Delta T_{chc}$ is the temperature drop in constant heat call (in K), as a function of the SWT.
+
+Using field data, we can build a linear regression $\Delta T_{chc}(SWT) = \beta_0 + \beta_1 \cdot SWT$ that accurately models the temperature drop as a function of the SWT (see the figure below for an example).
 
 ![Constant heat call regression](images/chc_regression.png)
 
-## Discharging the house
+It is worth noting that this model neglects two consequences of the house getting warmer/colder as we use it as a thermal storage: the load will increase/decrease as the house will leak more/less to the outside; and the emitters will give off less/more heat in a warmer/colder zone for the same SWT.
 
-Using supply water colder than required ($SWT<RSWT$) for N hours puts the house in constant heat call, and delivers less heat to the house than its load. The difference between the heating load and the heat given away by the SWT is the amount of energy lost by the building's thermal mass, $\Delta Q_{house}^-$:
+### Charging
+
+To increase the house's temperature, the distribution system must provide more heat than the load. This is most efficiently done by increasing the flow rate to constant heat call, and increasing the supply water temperature. We can therefore use the equations above to determine the amount of heat this can store in the house.
+
+### Discharging
+
+While the house's zones are above setpoint, the thermostats will issue no heat calls. During this period, the house will therefore receive no energy from the distribution system and the temperature inside the house will drop by the same amount as the load ($Q_{dist}(t)=0$ in the equations above).
+
+Once the zones are back at setpoint, the thermostats will start calling for heat again. If the supply water is colder than required ($SWT\leq RSWT$), the house will be in constant heat call, so we can again use the equations above to determine the heat lost by the house. Otherwise, the thermostats will keep the zones at setpoint.
+
+## Storing heat in the water tank
+
+Raising the temperature of the water inside the tank allows it to store more heat with the same amount of water. For a tank containing a mass $m_{tank}$ of water, and neglecting losses, the useful heat depends on the average water temperature at the start and end of the discharge:
 
 $$
-\Delta Q_{house}^- = N \cdot \big(Q_{load} - m_{chc}\cdot c_p \cdot \Delta T_{chc}(SWT)\big)
+\Delta Q_{tank} = m_{tank} \cdot c_p \cdot (\bar{T}_{start} - \bar{T}_{end})
 $$
 
-## Charging and discharging the water tank
-
-Raising the temperature of the water inside a tank allows it to store more heat with the same amount of water. For a tank containing a mass $M$ of water, and neglecting losses, the useful heat depends on the average water temperature at the start and end of the discharge:
-
-$$Q_{useful} \approx M \cdot c_p \cdot (\bar{T}_{start} - \bar{T}_{end})$$
-
-To get the most heat out of a given tank, we must maximize the temperature drop it sees. This temperature drop depends heavily on the discharge method (reduced flow, bursts of hot water directly into the house, or injection mixing). 
+To get the most heat out of a given tank (and therefore maximize the potential discharge duration), we must maximize the temperature drop it sees. This temperature drop depends heavily on the discharge method (continuous hot water to the house at low flow, bursts of hot water to the house, or injection mixing). 
 
 Importantly, the useful heat grows faster than the tank's temperature: hotter water can be circulated on average more slowly in the house (either at constant low flow or in bursts), which results in colder return water temperatures.
 
@@ -75,11 +75,10 @@ Depending on the characteristics of the building (e.g., emitter sizing and pump 
 
 ### What this means
 
-It is best 
+Once the tank is at RSWT, is it more efficient to charge the house or the tank first? Depends on the house's DeltaT curve? let's say we need to store for 5 hours at 3 kWh load, so 15 kWh.
 
-To store an additional $\Delta Q_{house}$ in the building, 
-
-
+- How hot must the SWT be to heat the house to store 15 kWh?
+- How hot must the tanks be to store 15 kWh?
 
 <!-- ## Other thoughts
 
